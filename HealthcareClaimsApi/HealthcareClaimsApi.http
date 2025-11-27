@@ -1,0 +1,175 @@
+@HealthcareClaimsApi_HostAddress = http://localhost:5000
+
+### Test 1: Valid single claim (Approved)
+POST {{HealthcareClaimsApi_HostAddress}}/claims/validate
+Content-Type: application/json
+
+[
+  {
+    "id": 1,
+    "provider": "Clinic A",
+    "amount": 100.50,
+    "diagnosisCode": "A01",
+    "status": "Approved"
+  }
+]
+
+### Test 2: Mixed valid and invalid claims (from spec example)
+POST {{HealthcareClaimsApi_HostAddress}}/claims/validate
+Content-Type: application/json
+
+[
+  {
+    "id": 1,
+    "provider": "Clinic A",
+    "amount": 100.50,
+    "diagnosisCode": "A01",
+    "status": "Approved"
+  },
+  {
+    "id": 2,
+    "provider": "Clinic B",
+    "amount": -50,
+    "diagnosisCode": "123",
+    "status": "Pending"
+  }
+]
+
+### Test 3: Multiple valid claims with different statuses
+POST {{HealthcareClaimsApi_HostAddress}}/claims/validate
+Content-Type: application/json
+
+[
+  {
+    "id": 1,
+    "provider": "Clinic A",
+    "amount": 100.50,
+    "diagnosisCode": "A01",
+    "status": "Approved"
+  },
+  {
+    "id": 2,
+    "provider": "Clinic B",
+    "amount": 200.00,
+    "diagnosisCode": "B123",
+    "status": "Pending"
+  },
+  {
+    "id": 3,
+    "provider": "Clinic C",
+    "amount": 150.75,
+    "diagnosisCode": "Z9999",
+    "status": "Approved"
+  }
+]
+
+### Test 4: Invalid diagnosis codes
+POST {{HealthcareClaimsApi_HostAddress}}/claims/validate
+Content-Type: application/json
+
+[
+  {
+    "id": 1,
+    "provider": "Clinic A",
+    "amount": 100.00,
+    "diagnosisCode": "123",
+    "status": "Approved"
+  },
+  {
+    "id": 2,
+    "provider": "Clinic B",
+    "amount": 200.00,
+    "diagnosisCode": "A1",
+    "status": "Approved"
+  },
+  {
+    "id": 3,
+    "provider": "Clinic C",
+    "amount": 150.00,
+    "diagnosisCode": "AB123",
+    "status": "Approved"
+  }
+]
+
+### Test 5: Invalid amounts (zero and negative)
+POST {{HealthcareClaimsApi_HostAddress}}/claims/validate
+Content-Type: application/json
+
+[
+  {
+    "id": 1,
+    "provider": "Clinic A",
+    "amount": 0,
+    "diagnosisCode": "A01",
+    "status": "Approved"
+  },
+  {
+    "id": 2,
+    "provider": "Clinic B",
+    "amount": -100.50,
+    "diagnosisCode": "B99",
+    "status": "Approved"
+  }
+]
+
+### Test 6: Empty array
+POST {{HealthcareClaimsApi_HostAddress}}/claims/validate
+Content-Type: application/json
+
+[]
+
+### Test 7: All valid, only one Approved (totalApprovedAmount test)
+POST {{HealthcareClaimsApi_HostAddress}}/claims/validate
+Content-Type: application/json
+
+[
+  {
+    "id": 1,
+    "provider": "Clinic A",
+    "amount": 100.00,
+    "diagnosisCode": "A01",
+    "status": "Approved"
+  },
+  {
+    "id": 2,
+    "provider": "Clinic B",
+    "amount": 200.00,
+    "diagnosisCode": "B99",
+    "status": "Rejected"
+  },
+  {
+    "id": 3,
+    "provider": "Clinic C",
+    "amount": 300.00,
+    "diagnosisCode": "C123",
+    "status": "Pending"
+  }
+]
+
+### Test 8: Edge case - Valid diagnosis codes (min and max digits)
+POST {{HealthcareClaimsApi_HostAddress}}/claims/validate
+Content-Type: application/json
+
+[
+  {
+    "id": 1,
+    "provider": "Clinic A",
+    "amount": 100.00,
+    "diagnosisCode": "A99",
+    "status": "Approved"
+  },
+  {
+    "id": 2,
+    "provider": "Clinic B",
+    "amount": 200.00,
+    "diagnosisCode": "B9999",
+    "status": "Approved"
+  },
+  {
+    "id": 3,
+    "provider": "Clinic C",
+    "amount": 150.00,
+    "diagnosisCode": "z123",
+    "status": "Approved"
+  }
+]
